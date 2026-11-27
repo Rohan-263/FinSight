@@ -12,6 +12,7 @@ $month = $_GET['month'] ?? (new DateTime('today'))->format('Y-m');
 if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
     json_response(['success' => false, 'error' => 'Invalid month. Use YYYY-MM.'], 422);
 }
+
 $monthStart = DateTime::createFromFormat('Y-m-d', $month . '-01');
 $monthEnd   = (clone $monthStart)->modify('first day of next month');
 
@@ -20,6 +21,10 @@ $stmt = $pdo->prepare('SELECT period_type, total_amount, needs_pct, wants_pct, s
                         FROM budgets WHERE user_id = :user_id');
 $stmt->execute(['user_id' => $userId]);
 $budget = $stmt->fetch();
+$monthlyTotal = $budget ? (float) $budget['total_amount'] : 0.0;
+if ($budget && $budget['period_type'] === 'YEARLY') {
+    $monthlyTotal = round($monthlyTotal / 12, 2);
+}
 
 // --- Spend per pillar for the selected month -----------------------
 $stmt = $pdo->prepare('
@@ -44,7 +49,7 @@ foreach (['NEEDS', 'WANTS', 'SAVINGS'] as $pillar) {
     $allocated = 0.0;
     if ($budget) {
         $pctKey    = strtolower($pillar) . '_pct';
-        $allocated = round(((float) $budget['total_amount']) * ((int) $budget[$pctKey]) / 100, 2);
+        $allocated = round($monthlyTotal * ((int) $budget[$pctKey]) / 100, 2);
     }
     $spent     = $spentByPillar[$pillar];
     $remaining = $allocated - $spent;
@@ -74,7 +79,7 @@ json_response([
     'success'      => true,
     'month'        => $month,
     'has_budget'   => (bool) $budget,
-    'total_budget' => $budget ? (float) $budget['total_amount'] : 0,
+    'total_budget' => $monthlyTotal,
     'pillars'      => $pillars,
     'streak'       => $streak,
 ]);

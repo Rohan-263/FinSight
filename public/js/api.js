@@ -37,6 +37,43 @@ const api = {
     del:  (path) => apiRequest(path, { method: 'DELETE' }),
 };
 
+(function initializeTheme() {
+    const storageKey = 'finsight-theme';
+    let currentTheme = 'light';
+
+    try {
+        currentTheme = localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light';
+    } catch (error) {
+        console.warn('Could not read the saved theme preference.', error);
+    }
+
+    function apply(theme, save = false) {
+        currentTheme = theme;
+        document.documentElement.dataset.theme = theme;
+        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            const isDark = theme === 'dark';
+            button.textContent = isDark ? 'Light mode' : 'Dark mode';
+            button.setAttribute('aria-pressed', String(isDark));
+            button.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+        });
+        if (save) {
+            try {
+                localStorage.setItem(storageKey, theme);
+            } catch (error) {
+                console.warn('Could not save the theme preference.', error);
+            }
+        }
+        window.dispatchEvent(new Event('themechange'));
+    }
+
+    apply(currentTheme);
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            apply(currentTheme === 'dark' ? 'light' : 'dark', true);
+        });
+    });
+})();
+
 function formatINR(amount) {
     const n = Number(amount) || 0;
     return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
