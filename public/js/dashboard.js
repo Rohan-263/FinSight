@@ -152,7 +152,7 @@ const Dashboard = (function () {
         });
 
       const monthlyBudget = res.total_budget;
-      document.getElementById("budget-total").textContent =
+      document.getElementById("dashboard-budget-total").textContent =
         `Total Budget: ${formatINR(monthlyBudget)}`;
       renderPillars(res.pillars);
       renderStreak(res.streak);

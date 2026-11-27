@@ -60,7 +60,7 @@
               <div>
                 <p class="eyebrow" id="dashboard-month-label"></p>
                 <h2>This month's budget</h2>
-                <p id="budget-total"></p>
+                <p id="dashboard-budget-total"></p>
               </div>
               <input type="month" id="month-picker" />
             </div>
@@ -174,9 +174,12 @@
           <div class="section-head">
             <div>
               <p class="eyebrow">Your monthly plan</p>
-              <h2>Budget settings</h2>
+              <h2 id="budget-heading">Budget settings</h2>
             </div>
           </div>
+          <p class="budget-description" id="budget-description">
+            Loading your budget…
+          </p>
           <div id="budget-banner" class="banner" hidden></div>
           <form id="budget-form" class="form-grid narrow">
             <div class="field">
@@ -243,9 +246,27 @@
               <p class="pct-total-note" id="pct-total-note">Total: 100%</p>
             </div>
 
-            <button type="submit" class="btn btn-primary" id="budget-submit">
-              Save budget
-            </button>
+            <div class="budget-actions">
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="edit-budget-btn"
+                hidden
+              >
+                Edit budget
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="cancel-budget-btn"
+                hidden
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-primary" id="budget-submit">
+                Create budget
+              </button>
+            </div>
           </form>
         </div>
       </section>
